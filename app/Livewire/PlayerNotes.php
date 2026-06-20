@@ -13,9 +13,17 @@ class PlayerNotes extends Component
 {
     use AuthorizesRequests;
 
+    public const MAX_CONTENT_LENGTH = 1000;
+
+    public const NOTE_PREVIEW_LENGTH = 100;
+
     public User $player;
 
     public string $content = '';
+
+    public bool $showNoteModal = false;
+
+    public ?int $viewingNoteId = null;
 
     private PlayerNoteRepositoryInterface $playerNoteRepository;
 
@@ -30,7 +38,7 @@ class PlayerNotes extends Component
     protected function rules(): array
     {
         return [
-            'content' => ['required', 'string', 'max:1000'],
+            'content' => ['required', 'string', 'max:'.self::MAX_CONTENT_LENGTH],
         ];
     }
 
@@ -41,7 +49,7 @@ class PlayerNotes extends Component
     {
         return [
             'content.required' => 'La nota es obligatoria.',
-            'content.max' => 'La nota no puede superar los 1000 caracteres.',
+            'content.max' => 'La nota no puede superar los '.self::MAX_CONTENT_LENGTH.' caracteres.',
         ];
     }
 
@@ -60,10 +68,30 @@ class PlayerNotes extends Component
         $this->reset('content');
     }
 
+    public function showFullNote(int $noteId): void
+    {
+        $this->viewingNoteId = $noteId;
+        $this->showNoteModal = true;
+    }
+
+    public function closeNoteModal(): void
+    {
+        $this->showNoteModal = false;
+        $this->viewingNoteId = null;
+    }
+
     public function render(): View
     {
+        $notes = $this->playerNoteRepository->getByPlayer($this->player);
+
         return view('livewire.player-notes', [
-            'notes' => $this->playerNoteRepository->getByPlayer($this->player),
+            'notes' => $notes,
+            'viewingNote' => $this->viewingNoteId
+                ? $notes->firstWhere('id', $this->viewingNoteId)
+                : null,
+            'maxContentLength' => self::MAX_CONTENT_LENGTH,
+            'notePreviewLength' => self::NOTE_PREVIEW_LENGTH,
+            'contentLength' => mb_strlen($this->content),
         ]);
     }
 }
