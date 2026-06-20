@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -29,6 +30,7 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'role' => UserRole::Player,
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'two_factor_secret' => null,
@@ -46,6 +48,20 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    public function supportAgent(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::SupportAgent,
+        ]);
+    }
+
+    public function player(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Player,
         ]);
     }
 
