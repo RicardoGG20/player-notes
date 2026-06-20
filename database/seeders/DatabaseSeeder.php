@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +17,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::factory()->create([
+            'name' => 'Agente Soporte',
+            'email' => 'agente@example.com',
+            'password' => Hash::make('password'),
+            'role' => UserRole::SupportAgent,
+        ]);
 
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Jugador Demo',
+            'email' => 'jugador@example.com',
+            'password' => Hash::make('password'),
+            'role' => UserRole::Player,
         ]);
+
+        User::factory(3)->create();
     }
 }
